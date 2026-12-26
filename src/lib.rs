@@ -15,6 +15,17 @@ pub trait Dictionary {
     fn word_count(&self) -> usize;
     fn info(&self) -> &DictInfo;
     fn search_prefix(&self, prefix: &str, limit: usize) -> Vec<String>;
+
+    /// Number of synonyms, 0 for formats without a synonym list.
+    fn synonym_count(&self) -> usize {
+        0
+    }
+
+    /// The synonym at `index` in file order, with the index of the word it
+    /// points to.
+    fn synonym(&self, _index: usize) -> Option<(&str, usize)> {
+        None
+    }
 }
 
 pub fn open(dir: impl AsRef<path::Path>) -> Result<Box<dyn Dictionary + Send + Sync>> {

@@ -17,6 +17,12 @@ pub struct DictInfo {
     pub word_count: u32,
 }
 
+#[napi(object)]
+pub struct Synonym {
+    pub word: String,
+    pub word_index: u32,
+}
+
 #[napi]
 pub struct Dictionary {
     inner: Box<dyn opendict::Dictionary + Send + Sync>,
@@ -72,6 +78,19 @@ impl Dictionary {
     #[napi]
     pub fn search_prefix(&self, prefix: String, limit: u32) -> Vec<String> {
         self.inner.search_prefix(&prefix, limit as usize)
+    }
+
+    #[napi]
+    pub fn synonym_count(&self) -> u32 {
+        self.inner.synonym_count() as u32
+    }
+
+    #[napi]
+    pub fn synonym(&self, index: u32) -> Option<Synonym> {
+        self.inner.synonym(index as usize).map(|(word, word_index)| Synonym {
+            word: word.to_string(),
+            word_index: word_index as u32,
+        })
     }
 
     #[napi(getter)]

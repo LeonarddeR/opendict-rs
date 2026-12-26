@@ -82,6 +82,16 @@ fn synonym_abc_resolves_to_some_word() {
     );
 }
 
+#[test]
+fn synonyms_can_be_listed_with_their_word_index() {
+    use opendict::Dictionary as _;
+    let dict = Dictionary::open(&fixtures_dir(), "testdict").unwrap();
+    assert_eq!(dict.synonym_count(), 2);
+    assert_eq!(dict.synonym(0), Some(("abc", 3)));
+    assert_eq!(dict.synonym(1), Some(("synonym two", 2)));
+    assert_eq!(dict.synonym(2), None);
+}
+
 // ── Metadata access ─────────────────────────────────────────────────
 
 #[test]

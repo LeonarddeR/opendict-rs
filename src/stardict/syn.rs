@@ -48,14 +48,26 @@ impl Syn {
         Ok(Syn { data, offsets })
     }
 
-    #[cfg(test)]
     pub fn entry_count(&self) -> usize {
         self.offsets.len()
     }
 
-    #[cfg(test)]
     fn word_at(&self, i: usize) -> &str {
         super::index_util::word_at(&self.data, &self.offsets, i)
+    }
+
+    /// The word at `i` with the index of the word it points to.
+    pub(crate) fn get(&self, i: usize) -> Option<(&str, usize)> {
+        if i >= self.entry_count() {
+            return None;
+        }
+        let word = self.word_at(i);
+        let idx_start = self.offsets[i] as usize + word.len() + 1;
+        let index = u32::from_be_bytes([
+            self.data[idx_start],     self.data[idx_start + 1],
+            self.data[idx_start + 2], self.data[idx_start + 3],
+        ]);
+        Some((word, index as usize))
     }
 
     pub(crate) fn entry(&self, i: usize) -> SynEntry {

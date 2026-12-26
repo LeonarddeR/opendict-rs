@@ -145,6 +145,14 @@ impl Dictionary for StarDictDictionary {
     fn search_prefix(&self, prefix: &str, limit: usize) -> Vec<String> {
         self.idx.search_prefix(prefix, limit)
     }
+
+    fn synonym_count(&self) -> usize {
+        self.syn.as_ref().map_or(0, |syn| syn.entry_count())
+    }
+
+    fn synonym(&self, index: usize) -> Option<(&str, usize)> {
+        self.syn.as_ref()?.get(index)
+    }
 }
 
 fn find_file_with_ext(dir: &path::Path, ext: &str) -> crate::Result<path::PathBuf> {
